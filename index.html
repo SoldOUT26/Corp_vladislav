@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ИИ для команды Владислава Рагулина — Программа обучения</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #0a0a0a;
+    color: #e8e8e8;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0a0a0a 0%, #111827 50%, #0a0a0a 100%);
+    border-bottom: 1px solid #1f2937;
+    padding: 60px 24px 50px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: #1a2744;
+    color: #60a5fa;
+    border: 1px solid #2563eb;
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(90deg, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: #9ca3af;
+    max-width: 600px;
+    margin: 0 auto 40px;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 700;
+    color: #60a5fa;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .section {
+    padding: 60px 0;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #60a5fa;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .section-h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  .section-desc {
+    color: #9ca3af;
+    font-size: 15px;
+    margin-bottom: 40px;
+    max-width: 650px;
+  }
+
+  /* УЧАСТНИКИ */
+  .participants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .participant-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .participant-role {
+    font-size: 11px;
+    font-weight: 600;
+    color: #34d399;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .participant-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .participant-tasks {
+    list-style: none;
+  }
+
+  .participant-tasks li {
+    font-size: 13px;
+    color: #6b7280;
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .participant-tasks li::before {
+    content: '·';
+    position: absolute;
+    left: 4px;
+    color: #374151;
+  }
+
+  /* МОДУЛИ */
+  .module {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .module:hover {
+    border-color: #374151;
+  }
+
+  .module-header {
+    padding: 28px 28px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .module-num {
+    background: #1a2744;
+    color: #60a5fa;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .module-meta {
+    flex: 1;
+  }
+
+  .module-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    background: #1f2937;
+    color: #9ca3af;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+
+  .tag.green { background: #052e16; color: #34d399; }
+  .tag.blue { background: #1a2744; color: #60a5fa; }
+
+  .module-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .module-desc {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 0;
+  }
+
+  .module-body {
+    padding: 24px 28px 28px 88px;
+  }
+
+  /* БЛОКИ ПО РОЛЯМ */
+  .role-blocks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .role-block {
+    background: #0f172a;
+    border: 1px solid #1e2d45;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .role-block-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #60a5fa;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .role-block ul {
+    list-style: none;
+  }
+
+  .role-block ul li {
+    font-size: 13px;
+    color: #9ca3af;
+    padding: 3px 0;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .role-block ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #374151;
+    font-size: 11px;
+  }
+
+  /* СПИСОК ТЕМ */
+  .topics {
+    list-style: none;
+    margin-bottom: 20px;
+  }
+
+  .topics li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    font-size: 14px;
+    color: #d1d5db;
+    border-bottom: 1px solid #1f2937;
+  }
+
+  .topics li:last-child { border-bottom: none; }
+
+  .topics li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #34d399;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* РЕЗУЛЬТАТ МОДУЛЯ */
+  .module-result {
+    background: #052e16;
+    border: 1px solid #14532d;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #86efac;
+  }
+
+  .module-result strong {
+    color: #34d399;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* WARNING БЛОК */
+  .warning-block {
+    background: #1c1007;
+    border: 1px solid #431407;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #fca5a5;
+    margin-bottom: 16px;
+  }
+
+  .warning-block strong {
+    color: #ef4444;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ДВЕ КОЛОНКИ */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    .module-body { padding-left: 28px; }
+  }
+
+  .col-block {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .col-block h4 {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .col-block.red h4 { color: #ef4444; border-left: 3px solid #ef4444; padding-left: 8px; }
+  .col-block.green h4 { color: #34d399; border-left: 3px solid #34d399; padding-left: 8px; }
+
+  .col-block ul {
+    list-style: none;
+  }
+
+  .col-block ul li {
+    font-size: 13px;
+    color: #9ca3af;
+    padding: 3px 0;
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .col-block.red ul li::before { content: '✗'; position: absolute; left: 0; color: #ef4444; font-size: 11px; }
+  .col-block.green ul li::before { content: '✓'; position: absolute; left: 0; color: #34d399; font-size: 11px; }
+
+  /* РЕЗУЛЬТАТЫ */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .result-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .result-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .result-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .result-desc {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+  }
+
+  /* ЭКСПЕРТЫ */
+  .experts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .expert-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .expert-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .expert-title {
+    font-size: 13px;
+    color: #60a5fa;
+    margin-bottom: 12px;
+  }
+
+  .expert-bio {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .expert-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .expert-tag {
+    background: #1f2937;
+    color: #9ca3af;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  /* ФОРМАТ */
+  .format-list {
+    list-style: none;
+  }
+
+  .format-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #1f2937;
+    font-size: 14px;
+    color: #d1d5db;
+  }
+
+  .format-list li:last-child { border-bottom: none; }
+
+  .format-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid #1f2937;
+  }
+
+  /* ПРОМПТ ПРИМЕР */
+  .prompt-example {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 13px;
+    color: #c9d1d9;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .prompt-key { color: #ff7b72; }
+  .prompt-val { color: #a5d6ff; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid #1f2937;
+    padding: 40px 24px;
+    text-align: center;
+    color: #4b5563;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🤖 ИИ-ВИЗАЦИЯ · Корпоративная программа</div>
+  <h1>Искусственный интеллект<br><span>для команды Владислава Рагулина</span></h1>
+  <p class="hero-sub">Практическое обучение под задачи бэк-офиса строительной компании — от базовых инструментов до реального внедрения в работу</p>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Модулей</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Участника</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">17–18</span>
+      <span class="stat-label">Часов</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100%</span>
+      <span class="stat-label">Под вас</span>
+    </div>
+  </div>
+</div>
+
+<!-- УЧАСТНИКИ -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Кто участвует</div>
+    <h2 class="section-h2">Три участника — три блока задач</h2>
+    <p class="section-desc">Программа строится вокруг реальных задач каждого участника. Никаких абстрактных примеров — только то, с чем работаете каждый день.</p>
+    
+    <div class="participants-grid">
+      <div class="participant-card">
+        <div class="participant-role">Блок HR и делопроизводство</div>
+        <div class="participant-name">Владислав Рагулин</div>
+        <ul class="participant-tasks">
+          <li>Кадровое делопроизводство</li>
+          <li>Деловая переписка и письма</li>
+          <li>Приказы, положения, регламенты</li>
+          <li>Хозяйственное обеспечение</li>
+          <li>Управление командой</li>
+        </ul>
+      </div>
+      <div class="participant-card">
+        <div class="participant-role">Блок Финансы и экономика</div>
+        <div class="participant-name">Зам. директора по экономике и финансам</div>
+        <ul class="participant-tasks">
+          <li>Финансовая отчётность</li>
+          <li>Работа с 1С и Excel</li>
+          <li>КС-2, КС-3 и сметы</li>
+          <li>Переписка с заказчиком</li>
+          <li>Управление IT-службой</li>
+        </ul>
+      </div>
+      <div class="participant-card">
+        <div class="participant-role">Блок Юридический и корпоративный</div>
+        <div class="participant-name">Зам. директора по корпоративным вопросам</div>
+        <ul class="participant-tasks">
+          <li>Проверка и анализ договоров</li>
+          <li>Корпоративные вопросы</li>
+          <li>Работа с НПА и ГОСТами</li>
+          <li>Управление имуществом</li>
+          <li>Переписка с контрагентами</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ПРОГРАММА -->
+  <div class="section">
+    <div class="section-title">Программа</div>
+    <h2 class="section-h2">5 модулей. Каждый — под задачи вашей команды.</h2>
+    <p class="section-desc">Начинаем с основ и постепенно переходим к конкретным рабочим задачам каждого участника. К концу программы — каждый умеет применять ИИ в своей ежедневной работе.</p>
+
+    <!-- МОДУЛЬ 1 -->
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">1</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 120 минут</span>
+            <span class="tag">👥 Все участники</span>
+            <span class="tag blue">Вебинар + демо</span>
+          </div>
+          <div class="module-title">ИИ-инструменты под задачи вашей команды</div>
+          <div class="module-desc">Какие нейросети что умеют — без маркетинга, только то что реально работает для стройки, документооборота и финансов.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="role-blocks">
+          <div class="role-block">
+            <div class="role-block-title">⚖️ Юристы и корпоративный блок</div>
+            <ul>
+              <li>Проверка договоров подряда</li>
+              <li>Анализ юридических рисков</li>
+              <li>Работа с НПА и 44-ФЗ/223-ФЗ</li>
+              <li>Протоколы разногласий</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">💰 Финансы и экономика</div>
+            <ul>
+              <li>Проверка КС-2, КС-3</li>
+              <li>Подготовка отчётов</li>
+              <li>Переписка с заказчиком</li>
+              <li>Аналитика из Excel/1С</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">📋 HR и делопроизводство</div>
+            <ul>
+              <li>Приказы и положения</li>
+              <li>Деловые письма</li>
+              <li>Кадровые документы</li>
+              <li>Протоколы совещаний</li>
+            </ul>
+          </div>
+        </div>
+
+        <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Карта инструментов: что использовать и для чего</p>
+        <ul class="topics">
+          <li>ChatGPT / Claude - универсальные, для документов, писем, анализа. Canvas-режим для длинных текстов.</li>
+          <li>DeepSeek и Qwen - бесплатные аналоги. Хороши для генерации текстов, без VPN.</li>
+          <li>GigaChat (Сбер) - российская модель, знает российское законодательство и ГОСТы. Данные остаются в РФ.</li>
+          <li>Perplexity AI - поиск по НПА, СНиПам, ГОСТам с источниками.</li>
+          <li>NotebookLM - загрузка документов и создание базы знаний по проекту.</li>
+        </ul>
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          Каждый участник выбрал 2-3 инструмента под свои ежедневные задачи. Первый успешный результат от ИИ на реальной рабочей задаче. Персональная карта инструментов.
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДУЛЬ 2 -->
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">2</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 90 минут</span>
+            <span class="tag">👥 Все участники</span>
+            <span class="tag blue">Воркшоп + регламент</span>
+          </div>
+          <div class="module-title">Конфиденциальность и безопасность данных</div>
+          <div class="module-desc">Что можно загружать в ИИ, что нельзя — и как работать без юридических рисков при госзаказчиках и Норникеле.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="warning-block">
+          <strong>⚠️ Почему это критически важно</strong>
+          Вы работаете с Норильским никелем и госконтрактами. Без чёткого регламента сотрудники либо не будут использовать ИИ для реальных задач, либо создадут юридические риски. Этот модуль - фундамент всей программы.
+        </div>
+        <ul class="topics">
+          <li>Техника анонимизации: замена [КОМПАНИЯ], [СУММА], [АДРЕС] перед загрузкой</li>
+          <li>Разработка внутреннего регламента компании: кто, что, когда может использовать</li>
+          <li>Чек-лист перед загрузкой документа в ИИ - 5 вопросов</li>
+          <li>Whitelist инструментов: какие ИИ-сервисы утверждены для работы</li>
+        </ul>
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          Готовый регламент использования ИИ в компании. Чёткое понимание красных и зелёных зон. Отсутствие страха и неопределённости — команда работает уверенно.
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДУЛЬ 3 -->
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">3</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 180 минут</span>
+            <span class="tag">👥 Все участники</span>
+            <span class="tag blue">Воркшоп + практикум</span>
+          </div>
+          <div class="module-title">Промпт-инжиниринг: как получать нужный результат</div>
+          <div class="module-desc">Как формулировать запросы чтобы ИИ выдавал то что нужно — с первого раза. Практика на реальных задачах каждого участника.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <p style="font-size:14px;color:#9ca3af;margin-bottom:16px;font-weight:600;">Формула сильного промпта: 4 элемента</p>
+        <div class="role-blocks" style="margin-bottom:20px;">
+          <div class="role-block">
+            <div class="role-block-title">1. Роль</div>
+            <ul><li>"Ты — опытный юрист строительной компании"</li></ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">2. Контекст</div>
+            <ul><li>Ситуация, ограничения, входные данные</li></ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">3. Задача</div>
+            <ul><li>Что конкретно сделать: проверить, написать, найти</li></ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">4. Формат</div>
+            <ul><li>Как выдать: таблица, список, документ</li></ul>
+          </div>
+        </div>
+
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          Каждый участник умеет писать сильные промпты под свои задачи. Библиотека из 10+ готовых промптов под задачи каждого отдела. Навык который остаётся навсегда.
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДУЛЬ 4 -->
+
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">4</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 180 минут</span>
+            <span class="tag">👥 Разбивка по блокам</span>
+            <span class="tag green">Практикум на ваших задачах</span>
+          </div>
+          <div class="module-title">Практика: ИИ в работе каждого отдела</div>
+          <div class="module-desc">Каждый участник работает со своими реальными задачами — под присмотром эксперта. Разбираем кейсы, настраиваем инструменты, получаем первые результаты.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="role-blocks">
+          <div class="role-block">
+            <div class="role-block-title">⚖️ Юридический блок</div>
+            <ul>
+              <li>Загружаем договор подряда → анализ рисков</li>
+              <li>Работа с НПА через Perplexity</li>
+              <li>Генерация протоколов разногласий</li>
+              <li>Шаблонные письма контрагентам</li>
+              <li>Анализ изменений в 44-ФЗ/223-ФЗ</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">💰 Финансово-экономический блок</div>
+            <ul>
+              <li>Анализ данных из Excel через ИИ</li>
+              <li>Структура КС-2 и КС-3 — проверка</li>
+              <li>Письма-пояснения для заказчика</li>
+              <li>Подготовка управленческих отчётов</li>
+              <li>Интеграция ИИ в работу с 1С</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">📋 HR и делопроизводство</div>
+            <ul>
+              <li>Приказы, положения, инструкции</li>
+              <li>Ответы на обращения сотрудников</li>
+              <li>Протоколы совещаний из заметок</li>
+              <li>Должностные инструкции</li>
+              <li>Деловые письма и ответы</li>
+            </ul>
+          </div>
+        </div>
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          Каждый участник выполнил 3-5 реальных рабочих задач с помощью ИИ. Понимание как встроить ИИ в ежедневные процессы без перестройки всего рабочего процесса.
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДУЛЬ 5 - OpenClaw -->
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">5</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 180 минут</span>
+            <span class="tag">👥 Все участники</span>
+            <span class="tag green">Установка + настройка</span>
+          </div>
+          <div class="module-title">OpenClaw: автономные ИИ-агенты для вашей команды</div>
+          <div class="module-desc">Устанавливаем OpenClaw на сервер, регистрируем, помогаем с оплатой — и создаём первых ИИ-агентов под задачи каждого отдела.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <div class="warning-block" style="background:#0f1f0f;border-color:#14532d;">
+          <strong style="color:#34d399;">💡 Что такое OpenClaw</strong>
+          OpenClaw — это платформа для автономных ИИ-агентов. В отличие от ChatGPT, агент не просто отвечает на вопросы — он сам выполняет задачи, помнит контекст между сессиями и работает 24/7. Каждый агент — это ИИ-сотрудник со своей ролью, памятью и инструментами.
+        </div>
+        <p style="font-size:14px;color:#9ca3af;margin-bottom:16px;font-weight:600;">Что мы делаем вместе</p>
+        <ul class="topics">
+          <li>Регистрация и оплата OpenClaw — помогаем пройти все шаги</li>
+          <li>Установка на сервер — разворачиваем платформу, настраиваем подключение</li>
+          <li>Подключение к Telegram — управление агентами через привычный интерфейс</li>
+          <li>Настройка базовых агентов под роли участников программы</li>
+          <li>Создание корпоративного агента — знает специфику вашей компании и задач</li>
+        </ul>
+        <p style="font-size:14px;color:#9ca3af;margin:20px 0 16px;font-weight:600;">Какие агенты создаём</p>
+        <div class="role-blocks">
+          <div class="role-block">
+            <div class="role-block-title">👤 Личный ассистент</div>
+            <ul>
+              <li>Ставит задачи в Google Calendar</li>
+              <li>Транскрибирует голосовые</li>
+              <li>Напоминает о встречах</li>
+              <li>Делает саммари звонков</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">📋 Агент HR / делопроизводство</div>
+            <ul>
+              <li>Готовит черновики приказов</li>
+              <li>Отвечает на типовые вопросы</li>
+              <li>Ведёт протоколы совещаний</li>
+              <li>Помогает с деловыми письмами</li>
+            </ul>
+          </div>
+          <div class="role-block">
+            <div class="role-block-title">⚖️ Агент юридического блока</div>
+            <ul>
+              <li>Первичный анализ договоров</li>
+              <li>Поиск по НПА и ГОСТам</li>
+              <li>Шаблоны типовых документов</li>
+              <li>Ответы на правовые вопросы</li>
+            </ul>
+          </div>
+        </div>
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          OpenClaw установлен и работает. 3+ агента настроены под задачи команды. Каждый участник умеет создавать новых агентов и обучать их под свои задачи самостоятельно.
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДУЛЬ 6 - Итоги -->
+    <div class="module">
+      <div class="module-header">
+        <div class="module-num">6</div>
+        <div class="module-meta">
+          <div class="module-tags">
+            <span class="tag">⏱ 90 минут</span>
+            <span class="tag">👥 Все участники</span>
+            <span class="tag blue">Стратегия + дорожная карта</span>
+          </div>
+          <div class="module-title">Итоги и план внедрения</div>
+          <div class="module-desc">Фиксируем что работает, определяем приоритеты для компании и составляем план дальнейшего внедрения — включая второй этап с производственниками.</div>
+        </div>
+      </div>
+      <div class="module-body">
+        <ul class="topics">
+          <li>Демо результатов: каждый участник показывает что научился делать с ИИ</li>
+          <li>Топ-5 задач для немедленного внедрения в каждом отделе</li>
+          <li>Как масштабировать на других сотрудников без отдельного обучения</li>
+          <li>Подготовка к этапу 2: как вовлечь производственников (прорабы, ПТО)</li>
+          <li>Работа с сопротивлением: как объяснить команде зачем это нужно</li>
+          <li>Дорожная карта внедрения на 30 / 60 / 90 дней</li>
+        </ul>
+        <div class="module-result">
+          <strong>Результат модуля</strong>
+          Готовая дорожная карта внедрения ИИ в бэк-офис. Чёткий план этапа 2 с производственниками. Понимание как развиваться дальше самостоятельно.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- РЕЗУЛЬТАТЫ -->
+  <div class="section">
+    <div class="section-title">Что вы получите</div>
+    <h2 class="section-h2">Результаты программы</h2>
+    <p class="section-desc">Не теория. К концу программы каждый участник работает с ИИ в своих ежедневных задачах.</p>
+    
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-icon">🗺️</span>
+        <div class="result-title">Карта инструментов</div>
+        <div class="result-desc">Каждый участник знает что использовать для своих задач — с учётом требований Норникеля и госконтрактов</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">📋</span>
+        <div class="result-title">Регламент безопасности</div>
+        <div class="result-desc">Внутренний документ компании: что можно, что нельзя, как анонимизировать. Работает без риска утечки данных</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">⚡</span>
+        <div class="result-title">Библиотека промптов</div>
+        <div class="result-desc">10+ готовых промптов под задачи каждого отдела: юристы, финансисты, HR. Сразу применимы в работе</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">🏗️</span>
+        <div class="result-title">План этапа 2</div>
+        <div class="result-desc">Готовая стратегия как вовлечь производственников и применить ИИ непосредственно на стройке</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">📈</span>
+        <div class="result-title">Дорожная карта 30/60/90</div>
+        <div class="result-desc">Конкретный план что внедрить и когда — без хаоса и "попробуем когда-нибудь"</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">🤖</span>
+        <div class="result-title">OpenClaw под ключ</div>
+        <div class="result-desc">Помогаем зарегистрироваться, оплатить, установить и настроить на вашем сервере. Агенты настроены под роли команды — вы просто начинаете работать</div>
+      </div>
+      <div class="result-card">
+        <span class="result-icon">🤝</span>
+        <div class="result-title">Чат поддержки</div>
+        <div class="result-desc">Доступ к экспертам после программы — можно задать вопрос и получить ответ по конкретной задаче</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ФОРМАТ -->
+  <div class="section">
+    <div class="section-title">Формат</div>
+    <h2 class="section-h2">Как проходит программа</h2>
+    
+    <ul class="format-list">
+      <li>
+        <span class="format-icon">🖥️</span>
+        <div><strong style="color:#fff">Онлайн или офлайн</strong> — проводим в удобном для вас формате. Zoom или выезд в Норильск.</div>
+      </li>
+      <li>
+        <span class="format-icon">🎥</span>
+        <div><strong style="color:#fff">Все сессии записываются</strong> — участники могут пересматривать в любое время.</div>
+      </li>
+      <li>
+        <span class="format-icon">💬</span>
+        <div><strong style="color:#fff">Чат с экспертами</strong> между модулями — можно задать вопрос по конкретной рабочей задаче.</div>
+      </li>
+      <li>
+        <span class="format-icon">🎯</span>
+        <div><strong style="color:#fff">Индивидуальный подход</strong> — каждый модуль адаптируется под задачи именно вашей команды и специфику строительного бизнеса в Норильске.</div>
+      </li>
+      <li>
+        <span class="format-icon">🔒</span>
+        <div><strong style="color:#fff">Работаем с вашими документами</strong> — помогаем применить ИИ к реальным задачам с соблюдением требований конфиденциальности.</div>
+      </li>
+      <li>
+        <span class="format-icon">📆</span>
+        <div><strong style="color:#fff">Гибкое расписание</strong> — договариваемся о времени под ваш рабочий график. 5 модулей можно провести за 2-3 недели.</div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <div>🤖 ИИ-ВИЗАЦИЯ · Корпоративное обучение · ii-vizaciya.ru</div>
+  <div style="margin-top:8px">Программа подготовлена индивидуально для команды Владислава Рагулина</div>
+</footer>
+
+</body>
+</html>
